@@ -11,6 +11,7 @@
 - **Project Name:** `GateGolf`
 - **Tagline:** `Verifiable Boolean & GF(2)/ZK Circuit Minimization Subnet on Bittensor`
 - **Track:** `Build a Subnet`
+- **Testnet NetUID:** `738` (registered at block `8687177`, tx `8687177-0006`, owner `5FjoqpGFvs9zbtgDvRiLb3dAESQiyVZ6kRjB7BXGaHgVovch`)
 
 ### Project Overview
 **GateGolf** is a Bittensor subnet where miners compete to produce the **cheapest functionally exact** implementation of two-level XOR-aware Boolean covers (up to 128 variables) and multi-output GF(2) circuits (`exactor-netlist-v1`) under **multiplicative complexity (MC)** and **gate-count** cost models.
@@ -48,7 +49,7 @@ Running `pytest` (`7 passed`) and `python scripts/simulate_local.py --rounds 7` 
 - [x] Core verifier, 7 task families, scoring, HTTP miner/validator, and pluggable external solver hook (`GATEGOLF_SOLVER_BIN`)
 - [x] `pytest` suite passing (`7 passed`) and 7-round local simulation saved in `RESULTS.txt`
 - [x] `.gitignore` configured to exclude `.venv/`, `rust/`, `target/`, `__pycache__/` (keeping proprietary solver code private)
-- [ ] Push `gategolf-subnet/` to a **public GitHub repository**
-- [ ] Register a testnet `NetUID` with `btcli subnet create --network test` and record the `NetUID` in the HackQuest form
+- [x] Register a testnet `NetUID` (`738`, block `8687177`, tx `8687177-0006`)
+- [ ] Push any final doc updates (`SUBMISSION.md`) to `https://github.com/jlopez1967/gategolf`
 - [ ] Record & upload the 2-minute demo walkthrough video
 - [ ] Submit on HackQuest before **January 12, 2027**

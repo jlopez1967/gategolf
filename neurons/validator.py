@@ -96,32 +96,46 @@ def parse_miner_endpoints(spec: str) -> Dict[int, str]:
     return out
 
 
-def discover_bittensor_miners(subtensor, netuid: int) -> Dict[int, str]:
-    mg = subtensor.metagraph(netuid)
+def discover_bittensor_miners(network: str, netuid: int) -> Dict[int, str]:
+    import asyncio
+    import bittensor as bt  # type: ignore
+
+    async def _fetch():
+        async with bt.Subtensor(network=network) as st:
+            return await bt.metagraph.fetch(st, netuid, commitments=False)
+
+    mg = asyncio.run(_fetch())
     miners: Dict[int, str] = {}
-    for uid, ax in enumerate(mg.axons):
-        ip = getattr(ax, "ip", "0.0.0.0")
+    for n in mg.neurons:
+        ax = getattr(n, "axon", None)
+        if ax is None:
+            continue
+        ip = str(getattr(ax, "ip", "0.0.0.0"))
         port = int(getattr(ax, "port", 0))
         if ip and ip != "0.0.0.0" and port > 0:
-            miners[uid] = f"http://{ip}:{port}"
+            miners[int(n.uid)] = f"http://{ip}:{port}"
     return miners
 
 
 def emit_bittensor_weights(netuid: int, weights: Dict[int, float], wallet_name: str, hotkey: str, network: str):
     import bittensor as bt  # type: ignore
 
-    bt.set_weights(
-        netuid=netuid,
-        weights=weights,
-        wallet=wallet_name,
-        hotkey=hotkey,
-        network=network,
-    )
+    try:
+        res = bt.set_weights(
+            netuid=netuid,
+            weights=weights,
+            wallet=wallet_name,
+            hotkey=hotkey,
+            network=network,
+        )
+        print(f"[validator] set_weights result: {res}")
+    except Exception as e:
+        print(f"[validator] set_weights skipped/error: {e}")
 
 
 def main():
     p = argparse.ArgumentParser(description="GateGolf Validator Neuron")
-    p.add_argument("--miners", default="0=http://127.0.0.1:8091", help="Comma-separated uid=url list (local mode)")
+    p.add_argument("--miners", default=None, help="Comma-separated uid=url list (defaults to 0=http://127.0.0.1:8091 in local mode)")
     p.add_argument("--rounds", type=int, default=0, help="Number of rounds to run (0 = infinite)")
     p.add_argument("--seed", type=int, default=42, help="Base PRNG seed")
     p.add_argument("--family", choices=list(FAMILIES), default=None, help="Pin a single task family")
@@ -134,21 +148,20 @@ def main():
     args = p.parse_args()
 
     wallet = None
-    subtensor = None
     if args.netuid is not None:
         import bittensor as bt  # type: ignore
 
         wallet = bt.Wallet(name=args.wallet_name, hotkey=args.wallet_hotkey)
-        subtensor = bt.Subtensor(network=args.network)
 
     ema: Dict[int, float] = {}
     round_idx = 0
     while args.rounds == 0 or round_idx < args.rounds:
-        miners = (
-            discover_bittensor_miners(subtensor, args.netuid)
-            if subtensor is not None
-            else parse_miner_endpoints(args.miners)
-        )
+        if args.miners is not None:
+            miners = parse_miner_endpoints(args.miners)
+        elif args.netuid is not None:
+            miners = discover_bittensor_miners(args.network, args.netuid)
+        else:
+            miners = parse_miner_endpoints("0=http://127.0.0.1:8091")
         if not miners:
             print("[validator] no miners found; sleeping...")
             time.sleep(args.interval)
