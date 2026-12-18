@@ -1,0 +1,4 @@
+# Core GateGolf protocol, verifier, generators, and reference solvers use Python stdlib only.
+# Install Bittensor SDK v10+ for testnet/mainnet deployment:
+# bittensor>=10.0.0
+pytest>=8.0

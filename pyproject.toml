@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gategolf-subnet"
+version = "0.1.0"
+description = "Bittensor subnet for verifiable Boolean & GF(2)/ZK circuit minimization"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+bittensor = ["bittensor>=10.0.0"]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+include = ["gategolf*", "neurons*"]
